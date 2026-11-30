@@ -1,3 +1,5 @@
+# Authorized use only: defensive research, authorized testing, and education.
+# See RESPONSIBLE_USE.md. This header is a statement of intent, not a license change.
 """Command line. Exit 0 ok, 1 usage, 2 validation or signature, 3 I/O or permissions."""
 
 from __future__ import annotations

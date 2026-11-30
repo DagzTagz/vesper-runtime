@@ -20,7 +20,7 @@ The work is provided **AS IS**, under Apache-2.0. There is no warranty of fitnes
 
 | Version | Supported |
 |---------|-----------|
-| 0.1.x on `main` | Yes. Fixes land here. |
+| `main` / latest tag (currently **0.2.0**) | Yes. Fixes land here. |
 | Older snapshots and forks | Best effort. Report against current `main`. |
 
 ## Reporting
@@ -42,6 +42,11 @@ Subject: `[SECURITY] vesper-runtime`
 Say that a key was exposed. Do not attach the key. If you own the key, stop signing with it and init a new workspace. See [getting-started.md](getting-started.md).
 
 Findings we have already reviewed, including dependency alerts that have no patched release, are written in [disclosurebulletins.md](disclosurebulletins.md). A bulletin is the public record of what we know and what we decided. It is not a substitute for the private report above.
+
+
+## Report misuse
+
+If you believe this software is being used to attack systems the operator is not authorized to use, report it privately the same way you would report a vulnerability (Security Advisories, or the backup email above). Do not post a working proof, a private key, or a live credential in a public issue.
 
 ## What to include
 

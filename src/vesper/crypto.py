@@ -1,3 +1,5 @@
+# Authorized use only: defensive research, authorized testing, and education.
+# See RESPONSIBLE_USE.md. This header is a statement of intent, not a license change.
 """Document signatures. This is the only module that reads or writes key bytes.
 
 Canonical bytes are UTF-8 JSON with sort_keys=True, separators=(",", ":"),

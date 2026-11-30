@@ -17,6 +17,7 @@ The roles this tool does not fill are in [getting-started.md](getting-started.md
 ### Docs
 
 - DB-001 in [disclosurebulletins.md](disclosurebulletins.md) no longer links to this repository's Dependabot alert page, which is not publicly reachable. The public GitHub advisory, upstream advisory, and NVD CVE links remain.
+- Added [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md), [DISCLAIMER.md](DISCLAIMER.md), and an authorized-use section in the README. These are statements of intent. They do not change the Apache License 2.0, and you remain free to use the software under that license. SECURITY.md now lists main / v0.2.0 as the supported line and has a Report misuse section.
 
 ---
 
