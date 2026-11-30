@@ -4,6 +4,14 @@ Unofficial DagzTagz project. Not an xAI, SpaceXAI, or Grok product. This runtime
 
 **Status:** v0.2.0 experimental
 
+## Authorized use
+
+This project is for **defensive research**, **authorized testing**, and **education**. Use it only on systems, data, and accounts you are allowed to use. It is not a tool for unauthorized scanning, exploitation, or attacks.
+
+A short list of what is and is not allowed is in [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md). That document is a statement of intent. It does not change the [LICENSE](LICENSE).
+
+**Report misuse or a vulnerability** privately through [GitHub Security Advisories](SECURITY.md). Do not open a public issue that contains a working proof or a secret.
+
 ## What this is
 
 You type commands in a terminal. The program stores your notes in a folder on your computer. You can ask it to write a snapshot of that folder and stamp that snapshot with a signature. Later you can check that the file still matches the stamp, so a silent edit shows up. The program does not talk to the internet. It does not spend Grok credits.
@@ -84,7 +92,7 @@ Agents that run under the same operating-system account share one signing key. T
 | Read an export folder | [docs/audit-export.md](docs/audit-export.md) |
 | See the failures we planned for | [docs/threat-model.md](docs/threat-model.md) |
 | Get a short answer | [docs/faq.md](docs/faq.md) |
-| Report a vulnerability | [SECURITY.md](SECURITY.md) |
+| Report a vulnerability or misuse | [SECURITY.md](SECURITY.md) and [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md) |
 | Read a security finding we already logged | [disclosurebulletins.md](disclosurebulletins.md) |
 | Run the reviewer gate | [tasks/001-heal-or-die.md](tasks/001-heal-or-die.md) |
 | See what changed | [CHANGELOG.md](CHANGELOG.md) |

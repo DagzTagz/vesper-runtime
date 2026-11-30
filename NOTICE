@@ -16,3 +16,8 @@ library. No extra notice is required for the fallback.
 
 Cryptography in this project is limited to SHA-256, HMAC-SHA256, and
 ECDSA P-256 (secp256r1).
+
+Intended use (statement of intent, not a license change):
+This software is offered for defensive research, authorized testing, and
+education. See DISCLAIMER.md and RESPONSIBLE_USE.md. Those notices do not
+restrict the license of this repository and are not a field-of-use limitation.
