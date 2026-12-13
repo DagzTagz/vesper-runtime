@@ -79,9 +79,9 @@ Status is one of these words:
 ### DB-001 — python-ecdsa timing leak on P-256
 
 - **Id:** DB-001. Upstream GHSA-wj6h-64fc-37mp. CVE-2024-23342. GitHub Dependabot alert 1 on this repository.
-- **Status:** `accepted` for v0.1. The Dependabot alert was still `open` on GitHub when this bulletin was written. Dismissing that alert later would clear the badge only.
+- **Status:** `fixed` by merge commit `1d8dc91d10b20f72c18ec7110aca29db06a4444e` (PR #9), merged 2026-12-13. Before that it was `accepted` for v0.1, and the reasoning below is kept as the record of that decision.
 - **Published:** 2024-01-22 upstream. Noted here on 2026-09-30.
-- **Updated:** 2026-09-30.
+- **Updated:** 2026-12-13.
 - **Source:** [GitHub advisory](https://github.com/advisories/GHSA-wj6h-64fc-37mp), [python-ecdsa advisory](https://github.com/tlsfuzzer/python-ecdsa/security/advisories/GHSA-wj6h-64fc-37mp), [NVD CVE-2024-23342](https://nvd.nist.gov/vuln/detail/CVE-2024-23342). The library's own [SECURITY.md](https://github.com/tlsfuzzer/python-ecdsa/blob/master/SECURITY.md) says side channels are out of scope.
 - **Component:** PyPI package `ecdsa` (`python-ecdsa`), ecosystem pip. This program declares it in `pyproject.toml` as `ecdsa>=0.19.1`. The import is confined to `src/vesper/crypto.py`.
 - **Versions:** upstream says `>= 0`. That means every published release, including the `0.19.2` copy installed in this checkout's virtual environment on 2026-09-30.
@@ -95,4 +95,4 @@ Status is one of these words:
 - **What would close it:** A later change in `crypto.py` to a P-256 implementation that is built to resist this timing leak, with the same digest, DER, and hex rules so existing forks still verify. That is a new dependency and a separate review. It is not a version bump of `ecdsa`.
 - **Checked against:** `main` commit `b1bff8f687f9f50dc13e7281baa702bbe117ee11` on 2026-09-30. Installed distribution `ecdsa` `0.19.2`. Requirement line `ecdsa>=0.19.1`.
 
-- **Update 2026-12-13:** `src/vesper/crypto.py` now signs, generates keys and verifies with `cryptography` (OpenSSL P-256, which is built to resist this timing leak) and `pyproject.toml` no longer depends on `ecdsa`. The key file format, the public point, the `kid` and the DER signature are unchanged, and `fixtures/ecdsa-compat.json` holds a key and signatures made with `python-ecdsa` that the new code loads and verifies. The status stays `accepted` here until the change is merged. After the merge, set it to `fixed` and name the merge commit. A key that was generated or used for signing under `python-ecdsa` keeps whatever exposure it already had. If you think someone could have timed `vesper init` or `vesper fork` on your machine, start a new workspace with `vesper init`.
+- **Update 2026-12-13:** `src/vesper/crypto.py` now signs, generates keys and verifies with `cryptography` (OpenSSL P-256, which is built to resist this timing leak) and `pyproject.toml` no longer depends on `ecdsa`. The key file format, the public point, the `kid` and the DER signature are unchanged, and `fixtures/ecdsa-compat.json` holds a key and signatures made with `python-ecdsa` that the new code loads and verifies. This change merged on 2026-12-13 as merge commit `1d8dc91d10b20f72c18ec7110aca29db06a4444e` (PR #9), so the status is now `fixed`. A key that was generated or used for signing under `python-ecdsa` keeps whatever exposure it already had. If you think someone could have timed `vesper init` or `vesper fork` on your machine, start a new workspace with `vesper init`.
