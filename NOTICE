@@ -6,13 +6,19 @@ See the LICENSE file.
 
 This repository does not vendor third-party source.
 
-Optional runtime dependency, imported only from src/vesper/crypto.py:
-  ecdsa on PyPI (often called python-ecdsa). MIT License.
+Runtime dependency, imported only from src/vesper/crypto.py:
+  cryptography on PyPI (pyca/cryptography). Dual licensed under Apache
+  License 2.0 or BSD 3-Clause. Its wheels bundle OpenSSL, which carries its
+  own license.
   It is not copied into this tree. Install it from PyPI.
   The project metadata of that package carries its copyright notice.
 
-If that import fails, the kernel uses HMAC-SHA256 from the Python standard
-library. No extra notice is required for the fallback.
+Before 2026-12 the dependency was ecdsa on PyPI (python-ecdsa, MIT License).
+It was replaced because of a timing side channel; see disclosurebulletins.md.
+
+If the cryptography import fails, the kernel uses HMAC-SHA256 from the Python
+standard library only when the operator opts in. No extra notice is required
+for the fallback.
 
 Cryptography in this project is limited to SHA-256, HMAC-SHA256, and
 ECDSA P-256 (secp256r1).

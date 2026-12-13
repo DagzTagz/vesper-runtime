@@ -212,6 +212,11 @@ def test_t8_source_has_no_bare_except() -> None:
         if path.name != "crypto.py":
             assert "import ecdsa" not in text
             assert "ecdsa." not in text
+            # The crypto library is imported only inside crypto.py, so key bytes
+            # and signing calls stay in one reviewed place.
+            assert "import cryptography" not in text
+            assert "from cryptography" not in text
+            assert "load_pem_private_key" not in text
 
 
 def test_only_crypto_reads_key_filenames() -> None:
@@ -222,3 +227,5 @@ def test_only_crypto_reads_key_filenames() -> None:
         text = path.read_text(encoding="utf-8")
         assert "to_pem" not in text
         assert "SigningKey" not in text
+        assert "private_bytes" not in text
+        assert "generate_private_key" not in text

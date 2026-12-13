@@ -14,7 +14,7 @@ The file you open in an editor is pretty-printed, with sorted keys, an indent of
 
 | Field | What it holds |
 |-------|----------------|
-| `algo` | `ecdsa-p256` on a normal install. `hmac-sha256` only when the `ecdsa` package did not import. |
+| `algo` | `ecdsa-p256` on a normal install. `hmac-sha256` only when the `cryptography` package did not import. |
 | `created_unix` | A whole number of seconds. This is the clock used for the snapshot. |
 | `kid` | The short key id. For ECDSA it is the first 16 hex characters of SHA-256 over the uncompressed public point. That point is byte `0x04`, then X, then Y. The short id names the key. The signature is the check. |
 | `memory_root` | The fingerprint of `state.memory`, as defined above. |
@@ -33,8 +33,8 @@ The file you open in an editor is pretty-printed, with sorted keys, an indent of
 
 | | ECDSA, the normal case | HMAC, the fallback |
 |--|------------------------|--------------------|
-| When it is used | The `ecdsa` package imports. | `import ecdsa` fails **and** `VESPER_INSECURE_ALLOW_HMAC_FALLBACK=1` is set. Without that opt-in, `init` refuses to create an HMAC key and `fork` refuses to sign with one. Verifying an existing HMAC snapshot still works without it. |
-| What is signed | SHA-256 of the canonical body. The 32-byte digest is signed with `SigningKey.sign_digest`, DER-encoded with `sigencode_der`, and stored as hex. | HMAC-SHA256 of the canonical bytes themselves, stored as hex. The bare digest is not what HMAC covers. |
+| When it is used | The `cryptography` package imports. | `import cryptography` fails **and** `VESPER_INSECURE_ALLOW_HMAC_FALLBACK=1` is set. Without that opt-in, `init` refuses to create an HMAC key and `fork` refuses to sign with one. Verifying an existing HMAC snapshot still works without it. |
+| What is signed | SHA-256 of the canonical body. The 32-byte digest is signed as an already-hashed value, DER-encoded, and stored as hex. | HMAC-SHA256 of the canonical bytes themselves, stored as hex. The bare digest is not what HMAC covers. |
 | What verify needs | The public point in `public_key_hex`. The workspace and the private key are not required. | The secret file `identity/hmac.key` in the workspace. The program loads that file only after it reads `algo` and sees `hmac-sha256`. |
 | A mismatched key id | Reason `kid`, before the stamp is treated as `bad_signature`. | Reason `kid` when the workspace key's id does not match `kid`. A missing workspace key is `bad_signature`. |
 
@@ -48,7 +48,7 @@ An HMAC key is a shared secret. The same file that verifies a snapshot can make 
 
 There is no in-place conversion, because an ECDSA snapshot needs a new key and the parent links of old snapshots name the old key. To move:
 
-1. Install the dependency: `pip install 'ecdsa>=0.19.1'` (or `pip install -e .`, which already lists it).
+1. Install the dependency: `pip install 'cryptography>=50.0.0'` (or `pip install -e .`, which already lists it).
 2. Make a new workspace with `vesper init --workspace NEW --callsign NAME`. Check that `NEW/identity/edcsa-p256.priv` exists and `hmac.key` does not.
 3. Bring the notes you need across with `vesper remember` in the new workspace, then sign from there.
 4. Keep the old workspace, and its `hmac.key`, at mode `0600`, for as long as you need to verify its old snapshots. Treat those snapshots as "made by anyone who could read that key".

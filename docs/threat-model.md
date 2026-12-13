@@ -2,7 +2,7 @@
 
 Unofficial DagzTagz project. Not an xAI, SpaceXAI, or Grok product. This runtime does not call the Grok API. The roles this tool does not fill are in [getting-started.md](../getting-started.md#what-this-tool-is-not).
 
-These eight rows are the failures this version is written to catch. The same rows are in [SECURITY.md](../SECURITY.md), next to the reporting steps. A finding that is not one of these rows is recorded in [disclosurebulletins.md](../disclosurebulletins.md). The `python-ecdsa` timing leak, DB-001, is one of those findings. It is not fixed by T1 through T8.
+These eight rows are the failures this version is written to catch. The same rows are in [SECURITY.md](../SECURITY.md), next to the reporting steps. A finding that is not one of these rows is recorded in [disclosurebulletins.md](../disclosurebulletins.md). The `python-ecdsa` timing leak, DB-001, is one of those findings. T1 through T8 do not address it. It was closed by moving the P-256 code to `cryptography`; see the note after the table.
 
 The program is written against four neighbors of the folder.
 
@@ -25,7 +25,7 @@ One more limit matters when you compare agents. ECDSA `verify` checks a snapshot
 2. **One workspace per agent, made by that account.** For example: `sudo -u agent-a -H vesper init --workspace /home/agent-a/vesper --callsign agent-a`. Check with `ls -ld /home/agent-a/vesper/identity` that it is owned by `agent-a` with mode `drwx------`.
 3. **Never share or copy `identity/`.** Do not put workspaces on a shared drive, in a group-writable folder, or in a cloud-sync folder. Do not run agents as root, which can read every key.
 4. **Pin each agent's `kid`.** Copy each `identity/public.json` (it holds no secret) into a list that only you can write. When you check a snapshot, run `vesper verify` and also confirm its `kid` is the one you expect for that agent.
-5. **Keep the `ecdsa` package installed.** With an HMAC key, anyone who can verify can also forge, so per-agent accounts would not help a reviewer who holds the key. vesper refuses to create an HMAC key unless you opt in.
+5. **Keep the `cryptography` package installed.** With an HMAC key, anyone who can verify can also forge, so per-agent accounts would not help a reviewer who holds the key. vesper refuses to create an HMAC key unless you opt in.
 
 If you cannot give agents separate accounts, treat every snapshot from that account as "made by one of the programs that run as it", not by a named agent.
 
@@ -46,4 +46,5 @@ If you cannot give agents separate accounts, treat every snapshot from that acco
 
 ## What this table does not claim
 
-A matching `verify` does not prove who you are in law, and it does not prove the note is true. Mode `0600` does not hide a file from root. `shred -u -n 1` overwrites the named file once and unlinks it. On an SSD, a copy-on-write disk, or some VM disks, that overwrite may not reach the old blocks. This program does not wipe free space. DB-001 remains an accepted timing limitation of `python-ecdsa` until `crypto.py` uses a different P-256 implementation.
+A matching `verify` does not prove who you are in law, and it does not prove the note is true. Mode `0600` does not hide a file from root. `shred -u -n 1` overwrites the named file once and unlinks it. On an SSD, a copy-on-write disk, or some VM disks, that overwrite may not reach the old blocks. This program does not wipe free space. 
+**Why the backend is `cryptography`.** Until December 2026 `crypto.py` used `python-ecdsa`. Its P-256 signing and key generation leak timing information about the secret nonce (the Minerva class of attack, DB-001), and its maintainers treat side channels as out of scope, so there is no patched release. `crypto.py` now uses `cryptography`, which calls OpenSSL's constant-time P-256 code. The key file, the public point, the `kid` and the signature format did not change, so existing workspaces and snapshots keep working. Moving the backend does not make a key that was already signed with `python-ecdsa` safe: if someone could time your `init` or `fork` runs before this change, treat that key as exposed and start a new workspace. DB-001 explains who that applies to.

@@ -26,11 +26,11 @@ A kid is the short identifier for a key. It is the first 16 hex characters of a 
 
 ## ECDSA P-256
 
-ECDSA P-256 is the signature algorithm this program uses when the PyPI package `ecdsa` imports. The curve is NIST P-256, also called `secp256r1`. The program hashes the canonical body with SHA-256, signs that 32-byte digest with `SigningKey.sign_digest`, DER-encodes the result with `sigencode_der`, and stores those bytes as hex. This key is not a Bitcoin key. It uses a different curve, and it only signs JSON.
+ECDSA P-256 is the signature algorithm this program uses when the PyPI package `cryptography` imports. The curve is NIST P-256, also called `secp256r1`. The program hashes the canonical body with SHA-256, signs that 32-byte digest as an already-hashed value, DER-encodes the signature, and stores those bytes as hex. The signatures are the same format that `python-ecdsa` produced. This key is not a Bitcoin key. It uses a different curve, and it only signs JSON.
 
 ## HMAC fallback
 
-HMAC fallback is the mode used only when `import ecdsa` fails. The program writes `identity/hmac.key`, which is 32 random bytes at mode `0600`, and authenticates the canonical JSON bytes with HMAC-SHA256. It does not sign the bare digest. `vesper verify` of an HMAC snapshot loads that key from the workspace. A dry-run of init prints `hmac.key` in this mode, and `edcsa-p256.priv` when ECDSA is available.
+HMAC fallback is the mode used only when `import cryptography` fails. The program writes `identity/hmac.key`, which is 32 random bytes at mode `0600`, and authenticates the canonical JSON bytes with HMAC-SHA256. It does not sign the bare digest. `vesper verify` of an HMAC snapshot loads that key from the workspace. A dry-run of init prints `hmac.key` in this mode, and `edcsa-p256.priv` when ECDSA is available.
 
 ## edcsa-p256.priv
 

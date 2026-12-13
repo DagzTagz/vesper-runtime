@@ -5,19 +5,28 @@
 Canonical bytes are UTF-8 JSON with sort_keys=True, separators=(",", ":"),
 and allow_nan=False. The digest is SHA-256 of those bytes.
 
-ECDSA P-256 (secp256r1), when the `ecdsa` package imports:
-  sign the 32-byte digest with SigningKey.sign_digest, DER-encoded, hex.
+ECDSA P-256 (secp256r1), when the `cryptography` package imports:
+  sign the 32-byte digest with ECDSA over a prehashed SHA-256 digest
+  (OpenSSL, constant time), DER-encoded, hex.
   kid is the first 16 hex characters of SHA-256 over the uncompressed
   public point (0x04 || X || Y). Truncation is an identifier, not a proof.
   The signature is the proof.
 
-HMAC-SHA256 fallback, only when `ecdsa` does not import AND the operator set
+HMAC-SHA256 fallback, only when `cryptography` does not import AND the operator set
 VESPER_INSECURE_ALLOW_HMAC_FALLBACK=1:
   HMAC over the canonical bytes (the bytes, not the raw digest alone).
   The key file is identity/hmac.key. public.json stores the kid only.
   An HMAC key is a shared secret: whoever can verify a fork can also forge
   one. Without the opt-in, vesper refuses to create an HMAC key and refuses
   to sign with an existing one. Verifying existing HMAC forks still works.
+
+The backend moved from python-ecdsa to `cryptography` because python-ecdsa has
+a timing side channel on P-256 signing (DB-001) that upstream will not fix.
+Key files, public points, kid values and signatures are byte-compatible with
+what python-ecdsa wrote: the private key is an SEC1 "EC PRIVATE KEY" PEM, the
+public point is 0x04 || X || Y, and signatures are DER. fixtures/ecdsa-compat.json
+holds a key and signatures made with python-ecdsa and tests/test_ecdsa_compat.py
+checks them.
 
 Key files are opened with O_NOFOLLOW. Mode is checked with fstat on that
 same descriptor. A mode other than 0600 is refused and is not repaired.
@@ -44,14 +53,14 @@ from vesper.paths import (
     create_private_dir,
 )
 
-_ECDSA: dict[str, Any] | None | bool = None
+_BACKEND: dict[str, Any] | None | bool = None
 
 # Loudly named on purpose. "1" is the only value that opts in.
 INSECURE_HMAC_ENV = "VESPER_INSECURE_ALLOW_HMAC_FALLBACK"
 
 MISSING_ECDSA_MESSAGE = (
-    "the `ecdsa` package is not installed, so vesper cannot create an ECDSA "
-    "signing key. Install it: pip install 'ecdsa>=0.19.1'. vesper no longer "
+    "the `cryptography` package is not installed, so vesper cannot create an ECDSA "
+    "signing key. Install it: pip install 'cryptography>=50.0.0'. vesper no longer "
     "falls back to an HMAC key on its own, because an HMAC key is a shared "
     "secret: anyone who can verify a fork with it can also forge one. To accept "
     f"that anyway, set {INSECURE_HMAC_ENV}=1."
@@ -59,7 +68,7 @@ MISSING_ECDSA_MESSAGE = (
 HMAC_SIGN_REFUSED_MESSAGE = (
     "this workspace has an HMAC key (identity/hmac.key), a shared secret: anyone "
     "who can read it can forge forks. vesper now refuses to sign with it. "
-    "Existing forks still verify. To move to ECDSA, install `ecdsa` and start a "
+    "Existing forks still verify. To move to ECDSA, install `cryptography` and start a "
     "new workspace with `vesper init` (see docs/forks.md, 'Moving off an HMAC "
     f"key'). To keep signing with this key anyway, set {INSECURE_HMAC_ENV}=1."
 )
@@ -89,32 +98,36 @@ def require_can_sign(identity: Identity) -> None:
 
 
 def ecdsa_available() -> bool:
-    """True when the optional ecdsa package imported."""
-    return _load_ecdsa() is not None
+    """True when the `cryptography` package imported, so ECDSA P-256 can be used."""
+    return _load_backend() is not None
 
 
-def _load_ecdsa() -> dict[str, Any] | None:
-    global _ECDSA
-    if _ECDSA is False:
+def _load_backend() -> dict[str, Any] | None:
+    global _BACKEND
+    if _BACKEND is False:
         return None
-    if isinstance(_ECDSA, dict):
-        return _ECDSA
+    if isinstance(_BACKEND, dict):
+        return _BACKEND
     try:
-        from ecdsa import NIST256p, SigningKey, VerifyingKey
-        from ecdsa.keys import BadSignatureError
-        from ecdsa.util import sigdecode_der, sigencode_der
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from cryptography.hazmat.primitives.asymmetric.utils import Prehashed
     except ImportError:
-        _ECDSA = False
+        _BACKEND = False
         return None
-    _ECDSA = {
-        "NIST256p": NIST256p,
-        "SigningKey": SigningKey,
-        "VerifyingKey": VerifyingKey,
-        "BadSignatureError": BadSignatureError,
-        "sigdecode_der": sigdecode_der,
-        "sigencode_der": sigencode_der,
+    _BACKEND = {
+        "ec": ec,
+        "serialization": serialization,
+        "InvalidSignature": InvalidSignature,
+        # ECDSA over a digest that vesper already computed. The signature is DER.
+        "algorithm": ec.ECDSA(Prehashed(hashes.SHA256())),
     }
-    return _ECDSA
+    return _BACKEND
+
+
+# Older name, kept so code and tests that patched or called it still work.
+_load_ecdsa = _load_backend
 
 
 def canonical_bytes(obj: object) -> bytes:
@@ -160,12 +173,12 @@ class EcdsaIdentity:
         )
 
     def sign_canonical(self, body: dict[str, Any]) -> str:
-        backend = _load_ecdsa()
+        backend = _load_backend()
         if backend is None:
             raise CryptoError("ECDSA backend is not available")
-        signature = self._key.sign_digest(  # type: ignore[attr-defined]
+        signature = self._key.sign(  # type: ignore[attr-defined]
             sha256_digest(canonical_bytes(body)),
-            sigencode=backend["sigencode_der"],
+            backend["algorithm"],
         )
         return signature.hex()
 
@@ -290,18 +303,28 @@ def _write_public(path: Path, doc: dict[str, Any]) -> None:
         os.close(fd)
 
 
+def _uncompressed_point(backend: dict[str, Any], public_key: object) -> bytes:
+    """0x04 || X || Y, 65 bytes. python-ecdsa's to_string() is X || Y without the 0x04."""
+    ser = backend["serialization"]
+    return public_key.public_bytes(  # type: ignore[attr-defined]
+        ser.Encoding.X962, ser.PublicFormat.UncompressedPoint
+    )
+
+
 def _parse_ecdsa_private(pem: bytes) -> tuple[object, str, str]:
-    backend = _load_ecdsa()
+    backend = _load_backend()
     if backend is None:
         raise CryptoError("ECDSA backend is not available")
+    ec = backend["ec"]
     try:
-        key = backend["SigningKey"].from_pem(pem)
+        key = backend["serialization"].load_pem_private_key(pem, password=None)
     except Exception as exc:
         raise CryptoError("key file could not be parsed") from exc
-    if key.curve != backend["NIST256p"]:
+    if not isinstance(key, ec.EllipticCurvePrivateKey):
+        raise CryptoError("key is not an elliptic curve key")
+    if not isinstance(key.curve, ec.SECP256R1):
         raise CryptoError("key curve is not P-256")
-    verifying = key.get_verifying_key()
-    uncompressed = b"\x04" + verifying.to_string()
+    uncompressed = _uncompressed_point(backend, key.public_key())
     kid = _kid_from_uncompressed(uncompressed)
     return key, kid, uncompressed.hex()
 
@@ -319,20 +342,23 @@ def _public_key_kid(public_key_hex: str) -> str:
 def generate_identity(identity_dir: Path) -> Identity:
     """Create identity_dir at 0700 and a new key at 0600.
 
-    ECDSA when `ecdsa` imports. Otherwise HMAC only with the explicit
+    ECDSA when `cryptography` imports. Otherwise HMAC only with the explicit
     VESPER_INSECURE_ALLOW_HMAC_FALLBACK=1 opt-in; without it, raise before
     anything is created.
     """
     require_signing_backend()
     create_private_dir(identity_dir)
     if ecdsa_available():
-        backend = _load_ecdsa()
+        backend = _load_backend()
         assert backend is not None
-        key = backend["SigningKey"].generate(curve=backend["NIST256p"])
-        pem = key.to_pem()
+        key = backend["ec"].generate_private_key(backend["ec"].SECP256R1())
+        ser = backend["serialization"]
+        # SEC1 "EC PRIVATE KEY", the same PEM layout python-ecdsa wrote.
+        pem = key.private_bytes(
+            ser.Encoding.PEM, ser.PrivateFormat.TraditionalOpenSSL, ser.NoEncryption()
+        )
         _write_secret(identity_dir / ECDSA_KEY_FILENAME, pem)
-        verifying = key.get_verifying_key()
-        uncompressed = b"\x04" + verifying.to_string()
+        uncompressed = _uncompressed_point(backend, key.public_key())
         kid = _kid_from_uncompressed(uncompressed)
         public = {
             "algo": "ecdsa-p256",
@@ -421,14 +447,17 @@ def verify_signature(
         if not public_key_hex:
             raise CryptoError("public key is missing")
         _public_key_kid(public_key_hex)
-        backend = _load_ecdsa()
+        backend = _load_backend()
         if backend is None:
             raise CryptoError("ECDSA backend is not available")
-        point = bytes.fromhex(public_key_hex)[1:]
+        point = bytes.fromhex(public_key_hex)
         try:
-            verifying = backend["VerifyingKey"].from_string(point, curve=backend["NIST256p"])
-            verifying.verify_digest(signature, sha256_digest(raw), sigdecode=backend["sigdecode_der"])
-        except backend["BadSignatureError"] as exc:
+            # from_encoded_point also checks that the point is on the curve.
+            verifying = backend["ec"].EllipticCurvePublicKey.from_encoded_point(
+                backend["ec"].SECP256R1(), point
+            )
+            verifying.verify(signature, sha256_digest(raw), backend["algorithm"])
+        except backend["InvalidSignature"] as exc:
             raise CryptoError("bad_signature") from exc
         except Exception as exc:
             raise CryptoError("bad_signature") from exc

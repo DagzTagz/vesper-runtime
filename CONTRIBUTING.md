@@ -26,12 +26,12 @@ Security reports go through [SECURITY.md](SECURITY.md). Do not file them as publ
 
 - Prefer a short patch that keeps the threat model over a convenient bypass.
 - Do not weaken the `0600` / `0700` checks so a test can pass. Do not chmod a weak key and continue.
-- Do not add a dependency other than `ecdsa`. The standard library is the default. No numpy, no web framework, no cloud SDK.
+- Do not add a dependency other than `cryptography`. The standard library is the default. No numpy, no web framework, no cloud SDK.
 - `src/vesper/crypto.py` is the only module that reads or writes private key bytes.
 - Tests use `tempfile` (pytest’s `tmp_path`) and an injected `now`. Do not `sleep` for decay.
 - Test keys are generated at test time and destroyed with the temp directory. Do not commit a private key, a `.env`, or `workspace/`.
 - No GPL-incompatible copyleft.
-- Do not vendor the `ecdsa` package. Notice it in [NOTICE](NOTICE).
+- Do not vendor the `cryptography` package. Notice it in [NOTICE](NOTICE).
 - Apache-2.0. Copyright DagzTagz contributors. The work is AS IS. There is no warranty of fitness for a particular purpose, no warranty of merchantability, and no warranty of non-infringement.
 
 ## Setup
