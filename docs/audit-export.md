@@ -83,7 +83,7 @@ These seven checks run on sample files and on temporary folders. They do not, by
 |-----------------|-----|
 | A directory named `identity` | That directory holds the private key. Export does not copy it. |
 | A file ending in `.priv`, including `edcsa-p256.priv` | That is the private key. The spelling `edcsa` is the v0.1 filename. |
-| A file named `hmac.key` | That is the other form of the private key, used only when the ECDSA package did not import. |
+| A file named `hmac.key` | That is the other form of the private key, used only when the `cryptography` package did not import. |
 | Text shaped like a private key | A snapshot that contains that text is not safe to hand over. |
 
 If the snapshot that would have been copied contains that text, export replaces `fork_verified.json` with the word `null`, marks `no_secrets_in_export` false, and leaves `pass` false. The transcript says `secret-marker scan found a hit; the fork copy was withheld`. It does not repeat the secret text. A search with no hits exits 1. That exit code is the passing result for the search.

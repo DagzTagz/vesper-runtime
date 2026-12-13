@@ -12,7 +12,7 @@ This is what v0.1.0 ships. Each line is here because a later reader needs it.
 - Four trays of notes, and `sleep`, so a long list does not grow without a rule. The clock can be injected with `--now`, so a test does not wait on the wall clock.
 - Uni Schema v2 check and heal. A file that has lost its identity is refused. A file that is only missing lists can be filled.
 - ECDSA P-256 snapshots, a parent hash, and replay checks. You can see whether a file still matches the key that stamped it.
-- HMAC-SHA256 only when the `ecdsa` package does not import, so the program still has one stamp to check.
+- HMAC-SHA256 only when the `cryptography` package does not import, so the program still has one stamp to check.
 - `vesper export --audit`, so a reviewer can read the checks without the chat and without the private key.
 
 ## Out of this repository

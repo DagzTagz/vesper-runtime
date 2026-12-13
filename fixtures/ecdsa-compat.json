@@ -1,0 +1,58 @@
+{
+  "about": "TEST ONLY. Generated once with python-ecdsa 0.19.2 (SigningKey.generate on NIST256p, to_pem, to_string, sign_digest with sigencode_der) so the cryptography backend can be checked against the old on-disk and on-wire formats. This key signs nothing real. Never use it outside tests.",
+  "generated_with": "ecdsa==0.19.2",
+  "private_key_pem_sec1": "-----BEGIN EC PRIVATE KEY-----\nMHcCAQEEIOCasT4O7yi5E/TaZRHh69RIE8eimBGeY3eYhf2EsN7yoAoGCCqGSM49AwEHoUQDQgAE\nifhgaBT1mD579KAG5WC4ye7Gp3tgQlLUoICpiSe3WUoV+k94Qci6OXf1oPk7Ls5ewd0uI8Cgwxb/\nNfFvrP/yng==\n-----END EC PRIVATE KEY-----\n",
+  "ecdsa_to_string_hex": "89f8606814f5983e7bf4a006e560b8c9eec6a77b604252d4a080a98927b7594a15fa4f7841c8ba3977f5a0f93b2ece5ec1dd2e23c0a0c316ff35f16facfff29e",
+  "public_key_hex": "0489f8606814f5983e7bf4a006e560b8c9eec6a77b604252d4a080a98927b7594a15fa4f7841c8ba3977f5a0f93b2ece5ec1dd2e23c0a0c316ff35f16facfff29e",
+  "kid": "aa3f33c91b5e3e00",
+  "signatures": [
+    {
+      "body": {
+        "kind": "compat-1",
+        "n": 1,
+        "text": "plain ascii"
+      },
+      "signature_hex": "304402205d084c6f68117fb689ab6f364aec4b6109ad82fdfacc108ebfa0f99fa73cf34f02207bbf7d2d14ea3c7c61de438da18faef40c02e476aab220fd5c364a95fa32efc0"
+    },
+    {
+      "body": {
+        "kind": "compat-2",
+        "n": 2,
+        "text": "unicode é中文",
+        "nested": {
+          "b": [
+            1,
+            2,
+            3
+          ],
+          "a": null
+        }
+      },
+      "signature_hex": "304502210086fe91793d8288f2820654a45783f63e61d63a16b1a0903027de3838fc814c4602207e7e491d2c56d28c449ed2e801b8c9b6f5906388a2ce854cfa70297924d0f713"
+    },
+    {
+      "body": {
+        "kind": "compat-3",
+        "n": 3,
+        "valence": 0.25
+      },
+      "signature_hex": "3044022074ceec8f0da0bddbe15462eef44c588f458267d1c765d3d452817108904fec3302206ff2f62edcd142d8b5b517a3e522e3fade0a271ee862434f597c46901e229cab"
+    },
+    {
+      "note": "high-S",
+      "body": {
+        "kind": "compat-extra",
+        "n": 2
+      },
+      "signature_hex": "3045022020b04d1c3068f6e7c30f88b9883601d1feac103f9fcbded85d2ddc6a753cacc6022100e6e4c83e697c95c771b929dd962bcd8b8444a2d9934c2ed0f556d2edbbf44cd2"
+    },
+    {
+      "note": "short DER (r or s has leading zero bytes dropped)",
+      "body": {
+        "kind": "compat-extra",
+        "n": 983
+      },
+      "signature_hex": "3043021f61166d8a19dfb15866d06810ce84e94eb0ee8e0b95006c8c1f7a771f606a000220025f281e1023b30119614cd391819e00ef0888bbdfabd5e7b36c44f2a7f0e7f1"
+    }
+  ]
+}

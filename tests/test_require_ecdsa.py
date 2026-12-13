@@ -1,4 +1,4 @@
-"""Residual item S15: no silent HMAC fallback when `ecdsa` is missing."""
+"""Residual item S15: no silent HMAC fallback when `cryptography` is missing."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def _hmac_workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Pa
 
 
 def test_generate_refuses_without_ecdsa(tmp_path: Path, no_ecdsa) -> None:
-    with pytest.raises(CryptoError, match="ecdsa"):
+    with pytest.raises(CryptoError, match="cryptography"):
         generate_identity(tmp_path / "identity")
     assert not (tmp_path / "identity").exists()
 
@@ -102,8 +102,8 @@ def test_existing_hmac_workspace_signs_with_opt_in(
 
 
 def test_ecdsa_path_unchanged(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    if not crypto._load_ecdsa():
-        pytest.skip("ecdsa is not installed")
+    if not crypto._load_backend():
+        pytest.skip("cryptography is not installed")
     monkeypatch.delenv(crypto.INSECURE_HMAC_ENV, raising=False)
     root = tmp_path / "ws"
     init_workspace(root, "ecdsa-user", now=5)
