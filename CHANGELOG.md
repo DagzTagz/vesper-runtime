@@ -16,13 +16,14 @@ The roles this tool does not fill are in [getting-started.md](getting-started.md
 
 ### Security
 
-- **Breaking for installs: the P-256 backend is now `cryptography`, not `ecdsa`.** `python-ecdsa` has a timing side channel on P-256 signing and key generation (DB-001, GHSA-wj6h-64fc-37mp) and upstream will not fix it. `cryptography` uses OpenSSL's constant-time code. `pyproject.toml` now requires `cryptography>=50.0.0` and no longer lists `ecdsa`. Run `pip install -e .` again, or `pip install 'cryptography>=50.0.0'`.
+- **Breaking for installs: the P-256 backend is now `cryptography`, not `ecdsa`.** `python-ecdsa` has a timing side channel on P-256 signing and key generation (DB-001, GHSA-wj6h-64fc-37mp) and upstream will not fix it. `cryptography` uses OpenSSL's constant-time code. `pyproject.toml` now requires `cryptography>=50.0.0` and no longer lists `ecdsa`. Run `pip install -e .` again, or `pip install 'cryptography>=50.0.0'`. Merged in PR #9 (merge commit `1d8dc91`).
 - Nothing on disk or in a signature changed. Existing `identity/edcsa-p256.priv` files, `public.json`, `kid` values and signatures made with `python-ecdsa` load and verify as before. `fixtures/ecdsa-compat.json` and `tests/test_ecdsa_compat.py` check that.
 - `crypto.ecdsa_available()` keeps its name and now means that `cryptography` imported. `crypto._load_ecdsa` is kept as an alias of `crypto._load_backend`.
 - The 'no silent HMAC fallback' rule is unchanged, and its error messages now name `cryptography`.
 
 ### Docs
 
+- DB-001 in [disclosurebulletins.md](disclosurebulletins.md) is now `fixed`, naming merge commit `1d8dc91` (PR #9). The earlier `accepted` reasoning stays in the bulletin as the record.
 - DB-001 in [disclosurebulletins.md](disclosurebulletins.md) no longer links to this repository's Dependabot alert page, which is not publicly reachable. The public GitHub advisory, upstream advisory, and NVD CVE links remain.
 - Added [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md), [DISCLAIMER.md](DISCLAIMER.md), and an authorized-use section in the README. These are statements of intent. They do not change the Apache License 2.0, and you remain free to use the software under that license. SECURITY.md now lists main / v0.2.0 as the supported line and has a Report misuse section.
 
